@@ -1,194 +1,238 @@
 import { useMemo, useState } from 'react'
 import { DATA_JADWAL_TRY_OUT } from '../data/dataJadwalTryOut'
-import { ItemJadwalTryOut, StatusTryOut } from '../types/jadwalTryOut'
+import type { ItemJadwalTryOut, StatusTryOut } from '../types/jadwalTryOut'
 
-const KONFIG_STATUS: Record<
-  StatusTryOut,
-  { label: string; kelasBadge: string }
-> = {
-  terdaftar: {
-    label: 'Terdaftar',
-    kelasBadge: 'bg-blue-50 text-blue-600 border-blue-100',
-  },
-  sedang_mengerjakan: {
-    label: 'Sedang mengerjakan',
-    kelasBadge: 'bg-amber-50 text-amber-700 border-amber-200',
-  },
-  selesai: {
-    label: 'Selesai',
-    kelasBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  },
-  tidak_hadir: {
-    label: 'Tidak hadir',
-    kelasBadge: 'bg-slate-100 text-slate-600 border-slate-200',
-  },
+function getLabelStatus(status: StatusTryOut): string {
+  switch (status) {
+    case 'terdaftar':
+      return 'Terdaftar'
+    case 'sedang_mengerjakan':
+      return 'Sedang dikerjakan'
+    case 'selesai':
+      return 'Selesai'
+    case 'tidak_hadir':
+      return 'Tidak hadir'
+  }
 }
 
-const DAFTAR_KETERANGAN_STATUS = [
-  {
-    status: 'terdaftar' as StatusTryOut,
-    deskripsi: 'Sudah daftar, menunggu jam mulai',
-  },
-  {
-    status: 'sedang_mengerjakan' as StatusTryOut,
-    deskripsi: 'Anak sedang di ruang try out',
-  },
-  {
-    status: 'selesai' as StatusTryOut,
-    deskripsi: 'Jawaban terkumpul, rapor terbuka setelah jadwal berakhir',
-  },
-  {
-    status: 'tidak_hadir' as StatusTryOut,
-    deskripsi: 'Tidak memulai sampai jadwal berakhir',
-  },
-]
+function getBadgeStatusClass(status: StatusTryOut): string {
+  switch (status) {
+    case 'terdaftar':
+      return 'bg-blue-50 text-[#2F6FED] border-blue-200'
+    case 'sedang_mengerjakan':
+      return 'bg-amber-50 text-amber-700 border-amber-200'
+    case 'selesai':
+      return 'bg-emerald-50 text-[#16A34A] border-emerald-200'
+    case 'tidak_hadir':
+      return 'bg-red-50 text-[#DC2626] border-red-200'
+  }
+}
 
 export default function JadwalSayaPage() {
-  const [daftarTryOut, setDaftarTryOut] =
-    useState<ItemJadwalTryOut[]>(DATA_JADWAL_TRY_OUT)
+  const [daftarJadwal, setDaftarJadwal] = useState<ItemJadwalTryOut[]>(DATA_JADWAL_TRY_OUT)
+  const [targetBatal, setTargetBatal] = useState<ItemJadwalTryOut | null>(null)
+  const [pesanAksi, setPesanAksi] = useState<string | null>(null)
 
-  const akanDatang = useMemo(
-    () => daftarTryOut.filter((item) => item.bagian === 'akan_datang'),
-    [daftarTryOut]
+  const jadwalAkanDatang = useMemo(
+    () => daftarJadwal.filter((item) => item.bagian === 'akan_datang'),
+    [daftarJadwal],
   )
 
-  const riwayat = useMemo(
-    () => daftarTryOut.filter((item) => item.bagian === 'riwayat'),
-    [daftarTryOut]
+  const jadwalRiwayat = useMemo(
+    () => daftarJadwal.filter((item) => item.bagian === 'riwayat'),
+    [daftarJadwal],
   )
 
-  const tanganiAksiUtama = (item: ItemJadwalTryOut) => {
-    console.log('Aksi utama:', item.aksiUtama.jenis, item.id)
+  function handleAksiUtama(item: ItemJadwalTryOut) {
+    setPesanAksi(
+      `Aksi "${item.aksiUtama.label}" (${item.aksiUtama.jenis}) dipilih untuk "${item.judul}".`,
+    )
   }
 
-  const tanganiBatalDaftar = (item: ItemJadwalTryOut) => {
-    setDaftarTryOut((prev) => prev.filter((tryout) => tryout.id !== item.id))
+  function handleKonfirmasiBatal() {
+    if (!targetBatal) return
+    const judulDibatalkan = targetBatal.judul
+    setDaftarJadwal((prev) => prev.filter((jadwal) => jadwal.id !== targetBatal.id))
+    setTargetBatal(null)
+    setPesanAksi(`Pendaftaran "${judulDibatalkan}" telah dibatalkan.`)
   }
 
-  const renderKartu = (item: ItemJadwalTryOut) => {
-    const statusInfo = KONFIG_STATUS[item.status]
-    const kelasTombol =
+  function renderKartuJadwal(item: ItemJadwalTryOut) {
+    const tombolUtamaClass =
       item.aksiUtama.varian === 'utama'
-        ? 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-600'
-        : 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300'
+        ? 'bg-[#2F6FED] text-white hover:bg-blue-700 border border-[#2F6FED]'
+        : 'bg-white text-[#1F2937] hover:bg-gray-50 border border-[#E5E7EB]'
 
     return (
-      <div
+      <article
         key={item.id}
-        className="rounded-xl border border-slate-200 bg-white px-5 py-4"
+        className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs transition"
       >
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold text-slate-900">
-                {item.judul}
-              </h3>
+              <h3 className="text-base font-semibold text-[#1F2937]">{item.judul}</h3>
+
               {item.badge === 'remedial' && (
-                <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                   Remedial
                 </span>
               )}
+
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${getBadgeStatusClass(
+                  item.status,
+                )}`}
+              >
+                {getLabelStatus(item.status)}
+              </span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">{item.jadwalTeks}</p>
+
+            <p className="text-sm text-[#6B7280]">{item.jadwalTeks}</p>
           </div>
 
-          <div className="md:w-56">
-            <p className="text-xs text-slate-400">{item.infoTengah.label}</p>
+          <div className="rounded-lg bg-[#F5F7FA] px-4 py-2.5 lg:min-w-52">
+            <p className="text-xs font-medium text-[#6B7280]">{item.infoTengah.label}</p>
             <p
               className={`mt-0.5 text-sm font-semibold ${
-                item.infoTengah.sorotan ? 'text-blue-600' : 'text-slate-800'
+                item.infoTengah.sorotan ? 'text-[#2F6FED]' : 'text-[#1F2937]'
               }`}
             >
               {item.infoTengah.nilai}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 md:justify-end">
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusInfo.kelasBadge}`}
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => handleAksiUtama(item)}
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${tombolUtamaClass}`}
             >
-              {statusInfo.label}
-            </span>
+              {item.aksiUtama.label}
+            </button>
 
-            <div className="flex flex-col items-end">
+            {item.bisaBatalDaftar && (
               <button
                 type="button"
-                onClick={() => tanganiAksiUtama(item)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${kelasTombol}`}
+                onClick={() => setTargetBatal(item)}
+                className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-[#DC2626] transition hover:bg-red-50"
               >
-                {item.aksiUtama.label}
+                Batalkan
               </button>
-
-              {item.bisaBatalDaftar && (
-                <button
-                  type="button"
-                  onClick={() => tanganiBatalDaftar(item)}
-                  className="mt-1.5 text-xs font-medium text-red-500 hover:text-red-600"
-                >
-                  Batal daftar
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </div>
-      </div>
+      </article>
     )
   }
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Jadwal Saya</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Try out yang diikuti Bima.
+        <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">Jadwal Saya</h1>
+        <p className="mt-1 text-sm text-[#6B7280]">
+          Pantau sesi try out yang akan datang beserta riwayat hasil dan kehadiran kamu.
         </p>
       </div>
 
+      {pesanAksi && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-[#1F2937]"
+        >
+          <span>{pesanAksi}</span>
+          <button
+            type="button"
+            onClick={() => setPesanAksi(null)}
+            className="text-xs font-semibold text-[#2F6FED] hover:underline"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-800">Akan datang</h2>
-        {akanDatang.length > 0 ? (
-          <div className="space-y-3">{akanDatang.map(renderKartu)}</div>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-white px-5 py-6 text-sm text-slate-500">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-[#1F2937]">Akan Datang</h2>
+          <span className="text-xs font-medium text-[#6B7280]">
+            {jadwalAkanDatang.length} jadwal
+          </span>
+        </div>
+
+        {jadwalAkanDatang.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#6B7280]">
             Belum ada jadwal try out yang akan datang.
           </div>
+        ) : (
+          <div className="space-y-3">{jadwalAkanDatang.map(renderKartuJadwal)}</div>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-800">Riwayat</h2>
-        {riwayat.length > 0 ? (
-          <div className="space-y-3">{riwayat.map(renderKartu)}</div>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-white px-5 py-6 text-sm text-slate-500">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-[#1F2937]">Riwayat</h2>
+          <span className="text-xs font-medium text-[#6B7280]">
+            {jadwalRiwayat.length} sesi
+          </span>
+        </div>
+
+        {jadwalRiwayat.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#6B7280]">
             Belum ada riwayat try out.
           </div>
+        ) : (
+          <div className="space-y-3">{jadwalRiwayat.map(renderKartuJadwal)}</div>
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
-        <h2 className="text-sm font-semibold text-slate-800">
-          Keterangan status
-        </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2.5">
-          {DAFTAR_KETERANGAN_STATUS.map((ket) => {
-            const info = KONFIG_STATUS[ket.status]
-            return (
-              <div
-                key={ket.status}
-                className="flex items-center gap-2 text-xs"
+      {targetBatal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-modal-batal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
+            <h2 id="judul-modal-batal" className="text-lg font-bold text-[#1F2937]">
+              Batalkan pendaftaran?
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">
+              Kursi Bima di {targetBatal.judul} akan dikembalikan ke kuota. Pembatalan bisa
+              dilakukan sampai pendaftaran ditutup (
+              {targetBatal.batasBatalDaftarTeks ?? '5 Des 2026, 20.00 WITA'}).
+            </p>
+
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-900">
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              <span>
+                Tahap: Nanti (WC-10). Belum dibangun di MVP-1; desain disiapkan agar alurnya
+                tidak terlewat.
+              </span>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setTargetBatal(null)}
+                className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#1F2937] transition hover:bg-gray-50"
               >
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 font-medium ${info.kelasBadge}`}
-                >
-                  {info.label}
-                </span>
-                <span className="text-slate-500">{ket.deskripsi}</span>
-              </div>
-            )
-          })}
+                Tidak jadi
+              </button>
+              <button
+                type="button"
+                onClick={handleKonfirmasiBatal}
+                className="rounded-lg bg-[#2F6FED] px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+              >
+                Ya, batalkan
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   )
 }
+```[cite: 11]
+
+Simpan ketiga file (`Ctrl + S`) lalu klik tombol **Batalkan** pada **Try Out TKA #3 · Sesi pagi** di browser untuk menguji modalnya. Jika ingin mengubah teks, perilaku tombol **Ya, batalkan**, atau menambahkan modal serupa untuk aksi lain, beri tahu saja.
