@@ -1,4 +1,4 @@
-import { ItemJadwalTryOut } from '../types/jadwalTryOut'
+import type { ItemJadwalTryOut } from '../types/jadwalTryOut'
 
 export const DATA_JADWAL_TRY_OUT: ItemJadwalTryOut[] = [
   {
@@ -18,6 +18,7 @@ export const DATA_JADWAL_TRY_OUT: ItemJadwalTryOut[] = [
       jenis: 'instruksi',
     },
     bisaBatalDaftar: true,
+    batasBatalDaftarTeks: '5 Des 2026, 20.00 WITA',
   },
   {
     id: 'remedial-tka-1',
