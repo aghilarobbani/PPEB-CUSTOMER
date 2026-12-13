@@ -1,33 +1,18 @@
-export type BagianJadwal = 'akan_datang' | 'riwayat'
+import { createBrowserRouter } from 'react-router'
+import CustomerLayout from './layouts/CustomerLayout'
+import HomePage from './pages/HomePage'
+import JadwalSayaPage from './pages/JadwalSayaPage'
+import NotFoundPage from './pages/NotFoundPage'
 
-export type JenisBadgeTryOut = 'remedial'
-
-export type StatusTryOut =
-  | 'terdaftar'
-  | 'sedang_mengerjakan'
-  | 'selesai'
-  | 'tidak_hadir'
-
-export type VarianTombolUtama = 'outline' | 'utama'
-
-export type JenisAksiUtama = 'instruksi' | 'rapor' | 'remedial'
-
-export interface ItemJadwalTryOut {
-  id: string
-  bagian: BagianJadwal
-  judul: string
-  badge?: JenisBadgeTryOut
-  jadwalTeks: string
-  infoTengah: {
-    label: 'Mulai dalam' | 'Skor' | 'Catatan'
-    nilai: string
-    sorotan?: boolean
-  }
-  status: StatusTryOut
-  aksiUtama: {
-    label: 'Lihat instruksi' | 'Lihat rapor' | 'Lihat remedial'
-    varian: VarianTombolUtama
-    jenis: JenisAksiUtama
-  }
-  bisaBatalDaftar?: boolean
-}
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <CustomerLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'jadwal-try-out', element: <HomePage /> },
+      { path: 'jadwal-saya', element: <JadwalSayaPage /> },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+])
