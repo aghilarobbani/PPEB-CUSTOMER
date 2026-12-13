@@ -30,4 +30,5 @@ export interface ItemJadwalTryOut {
     jenis: JenisAksiUtama
   }
   bisaBatalDaftar?: boolean
+  batasBatalDaftarTeks?: string
 }
