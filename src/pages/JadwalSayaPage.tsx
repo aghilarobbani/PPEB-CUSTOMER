@@ -233,6 +233,3 @@ export default function JadwalSayaPage() {
     </div>
   )
 }
-```[cite: 11]
-
-Simpan ketiga file (`Ctrl + S`) lalu klik tombol **Batalkan** pada **Try Out TKA #3 · Sesi pagi** di browser untuk menguji modalnya. Jika ingin mengubah teks, perilaku tombol **Ya, batalkan**, atau menambahkan modal serupa untuk aksi lain, beri tahu saja.
