@@ -45,8 +45,8 @@ function validate(form: FormState): Errors {
 export default function RegisterPage() {
   const [form, setForm] = useState<FormState>({ name: '', email: '', phone: '', password: '', dataConsent: false })
   const [errors, setErrors] = useState<Errors>({})
-  // PRD 8.1: setelah daftar langsung masuk ke Jadwal Try Out.
-  const register = useRegister('/jadwal')
+  // WC-02: setelah daftar pindah ke /cek-email; login baru bisa setelah email diverifikasi.
+  const register = useRegister()
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
@@ -139,7 +139,7 @@ export default function RegisterPage() {
       </form>
 
       <p className="mt-5 text-center text-xs leading-relaxed text-muted">
-        Setelah daftar kamu langsung masuk ke halaman Jadwal Try Out.
+        Setelah daftar, kami kirim link verifikasi ke email kamu. Pastikan alamatnya benar.
       </p>
 
       <p className="mt-5 text-center text-sm text-muted">

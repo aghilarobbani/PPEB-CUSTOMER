@@ -10,7 +10,7 @@ export const ME_QUERY_KEY = ['me'] as const
 const fetchMe = async () => (await api.get<{ data: Me }>('/me')).data.data
 
 /**
- * Setelah login/registrasi: ambil /me dengan token baru LEBIH DULU, baru simpan token dan pindah halaman
+ * Setelah login: ambil /me dengan token baru LEBIH DULU, baru simpan token dan pindah halaman
  * dalam satu tick. Dengan begitu tidak ada render "token ada tapi /me belum dimuat" yang membuat
  * GuestOnly membongkar halaman login sebelum sempat mengarahkan ke tujuan.
  */
@@ -78,17 +78,63 @@ export interface RegisterInput {
   data_consent: boolean
 }
 
-/** WC-01: registrasi orang tua; akun langsung aktif dan langsung masuk (tanpa verifikasi email). */
-export function useRegister(redirectTo: string) {
-  const signIn = useSignIn()
+/** WC-01: registrasi orang tua. Tidak langsung masuk: email harus diverifikasi dulu (WC-02). */
+export function useRegister() {
+  const navigate = useNavigate()
   return useMutation({
     mutationFn: async (input: RegisterInput) =>
-      authenticate(
-        // Desain hanya punya satu kolom password; backend memakai aturan `confirmed`.
-        (await api.post<{ data: TokenPayload }>('/auth/register', { ...input, password_confirmation: input.password }))
-          .data.data,
-      ),
-    onSuccess: (result) => signIn(result, redirectTo),
+      // Desain hanya punya satu kolom password; backend memakai aturan `confirmed`.
+      (await api.post<{ data: { email: string } }>('/auth/register', { ...input, password_confirmation: input.password }))
+        .data.data,
+    onSuccess: ({ email }) =>
+      navigate('/cek-email', { replace: true, state: { email, justSent: true } satisfies CheckEmailState }),
+  })
+}
+
+/** State navigasi ke /cek-email. `justSent`: email baru saja dikirim, jadi kirim ulang menunggu jeda. */
+export interface CheckEmailState {
+  email: string
+  justSent?: boolean
+}
+
+/**
+ * WC-02: kirim ulang link verifikasi. Backend selalu menjawab sukses (tidak membocorkan apakah email
+ * terdaftar) dan hanya mengirim satu email per 60 detik untuk email yang sama.
+ */
+export function useResendVerification() {
+  return useMutation({
+    mutationFn: async (email: string) => (await api.post<{ message: string }>('/auth/email/resend', { email })).data,
+  })
+}
+
+export interface VerifyEmailParams {
+  id: string
+  hash: string
+  expires: string
+  signature: string
+}
+
+/**
+ * WC-02: verifikasi dari link email. Memakai useQuery (bukan mutation) agar berjalan otomatis sekali
+ * saat halaman dibuka; aman karena backend membalas sukses jika link yang sama dipanggil ulang.
+ */
+export function useVerifyEmail(params: VerifyEmailParams | null) {
+  return useQuery({
+    queryKey: ['verify-email', params],
+    queryFn: async () => {
+      const { id, hash, expires, signature } = params!
+      return (
+        await api.post<{ message: string }>(
+          `/auth/email/verify/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`,
+          null,
+          { params: { expires, signature } },
+        )
+      ).data
+    },
+    enabled: params !== null,
+    retry: false,
+    staleTime: Infinity,
+    refetchOnReconnect: false,
   })
 }
 

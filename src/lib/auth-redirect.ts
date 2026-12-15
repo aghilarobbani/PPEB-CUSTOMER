@@ -8,6 +8,6 @@ export function safeRedirectPath(value: unknown, fallback = '/'): string {
   }
   // Jangan kembali ke halaman auth setelah login.
   const path = value.split(/[?#]/)[0]
-  if (['/masuk', '/daftar', '/lupa-password', '/atur-ulang-password'].includes(path)) return fallback
+  if (['/masuk', '/daftar', '/cek-email', '/verifikasi-email', '/lupa-password', '/atur-ulang-password'].includes(path)) return fallback
   return value
 }

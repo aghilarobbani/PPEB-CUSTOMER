@@ -26,7 +26,7 @@ export interface Me {
   profile_complete: boolean
 }
 
-/** POST /auth/login dan /auth/register */
+/** POST /auth/login */
 export interface TokenPayload {
   token: string
   token_type: 'Bearer'

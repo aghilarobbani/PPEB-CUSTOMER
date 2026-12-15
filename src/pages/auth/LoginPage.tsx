@@ -5,7 +5,8 @@ import AuthCard from '../../components/auth/AuthCard'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import { useLogin } from '../../hooks/useAuth'
-import { getErrorMessage, getFieldErrors } from '../../lib/apiError'
+import type { CheckEmailState } from '../../hooks/useAuth'
+import { getErrorCode, getErrorMessage, getFieldErrors } from '../../lib/apiError'
 import { safeRedirectPath } from '../../lib/auth-redirect'
 
 // WC-04: login orang tua dengan email dan password.
@@ -43,6 +44,7 @@ export default function LoginPage() {
   }
 
   const formError = login.isError && Object.keys(errors).length === 0 ? getErrorMessage(login.error) : null
+  const notVerified = getErrorCode(login.error) === 'email_not_verified' // WC-02
 
   return (
     <AuthCard title="Masuk" description="Masuk dengan email dan password akun orang tua.">
@@ -50,6 +52,18 @@ export default function LoginPage() {
         {formError ? (
           <p role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3.5 py-2.5 text-sm text-danger">
             {formError}
+            {notVerified ? (
+              <>
+                {' '}
+                <Link
+                  to="/cek-email"
+                  state={{ email: login.variables?.email ?? email.trim() } satisfies CheckEmailState}
+                  className="font-semibold underline"
+                >
+                  Kirim ulang email verifikasi
+                </Link>
+              </>
+            ) : null}
           </p>
         ) : null}
 

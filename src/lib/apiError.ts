@@ -10,6 +10,13 @@ export function getErrorMessage(error: unknown, fallback = 'Terjadi kesalahan. C
   return typeof message === 'string' && message ? message : fallback
 }
 
+/** Kode error khusus dari Backend, mis. `email_not_verified` (WC-02). */
+export function getErrorCode(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) return null
+  const code = (error.response?.data as { code?: unknown } | undefined)?.code
+  return typeof code === 'string' ? code : null
+}
+
 /** Error per isian dari respons validasi Laravel (422). */
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!axios.isAxiosError(error) || error.response?.status !== 422) return {}

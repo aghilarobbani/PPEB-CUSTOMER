@@ -55,7 +55,8 @@ Setiap halaman dan komponen harus nyaman dipakai di ponsel, bukan hanya di deskt
 ### 4. Cakupan MVP
 
 - Semua try out gratis: jangan membangun halaman atau alur pembayaran (WC-11).
-- Satu akun orang tua = satu anak. Tidak ada verifikasi email dan tidak ada onboarding; data anak diisi di Profil.
+- Satu akun orang tua = satu anak. Tidak ada onboarding; data anak diisi di Profil.
+- Email wajib diverifikasi lewat link sebelum bisa login (WC-02, keputusan 15 Desember 2026): `/daftar` → `/cek-email` → link email `/verifikasi-email` → `/masuk`. Registrasi tidak mengembalikan token.
 - Kunci jawaban tidak pernah ada di frontend selama ujian; penilaian hanya di backend.
 
 ## Perintah

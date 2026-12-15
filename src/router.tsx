@@ -15,15 +15,17 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProfilePage from './pages/ProfilePage'
 import ScheduleDetailPage from './pages/ScheduleDetailPage'
 import SchedulesPage from './pages/SchedulesPage'
+import CheckEmailPage from './pages/auth/CheckEmailPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
+import VerifyEmailPage from './pages/auth/VerifyEmailPage'
 import HomePage from './pages/home/HomePage'
 
 // Ringkasan akses:
-//   publik      → /  (beranda tamu atau beranda orang tua), /atur-ulang-password
-//   tamu saja   → /masuk, /daftar, /lupa-password            (GuestOnly)
+//   publik      → /  (beranda tamu atau beranda orang tua), /atur-ulang-password, /verifikasi-email
+//   tamu saja   → /masuk, /daftar, /cek-email, /lupa-password (GuestOnly)
 //   wajib login → /jadwal, /jadwal-saya, /rapor, /profil, /ubah-password (RequireAuth)
 // Guard di frontend hanya untuk UX; hak akses data tetap ditegakkan backend (auth:sanctum, role:customer).
 export const router = createBrowserRouter([
@@ -33,17 +35,19 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
 
-      // Auth (WC-01, WC-04, WC-05)
+      // Auth (WC-01, WC-02, WC-04, WC-05)
       {
         element: <GuestOnly />,
         children: [
           { path: 'masuk', element: <LoginPage /> },
           { path: 'daftar', element: <RegisterPage /> },
+          { path: 'cek-email', element: <CheckEmailPage /> },
           { path: 'lupa-password', element: <ForgotPasswordPage /> },
         ],
       },
       // Tujuan link email; tidak dibatasi tamu karena bisa dibuka saat masih login di perangkat ini.
       { path: 'atur-ulang-password', element: <ResetPasswordPage /> },
+      { path: 'verifikasi-email', element: <VerifyEmailPage /> },
 
       // Menu orang tua (PRD 8.1). UI menyusul; rute dan guard sudah aktif.
       {
