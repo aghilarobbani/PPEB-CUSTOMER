@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import AuthCard from '../../components/auth/AuthCard'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import Modal from '../../components/ui/Modal'
 import { useResendVerification } from '../../hooks/useAuth'
 import type { CheckEmailState } from '../../hooks/useAuth'
 import { getErrorMessage, getFieldErrors } from '../../lib/apiError'
@@ -17,6 +18,7 @@ const RESEND_COOLDOWN_SECONDS = 60
 
 export default function CheckEmailPage() {
   const state = useLocation().state as Partial<CheckEmailState> | null
+  const navigate = useNavigate()
   const [sentTo, setSentTo] = useState<string | null>(state?.email ?? null)
   const [cooldown, setCooldown] = useState(state?.justSent ? RESEND_COOLDOWN_SECONDS : 0)
   const [email, setEmail] = useState('')
@@ -28,6 +30,10 @@ export default function CheckEmailPage() {
     const timer = window.setTimeout(() => setCooldown((seconds) => seconds - 1), 1000)
     return () => window.clearTimeout(timer)
   }, [cooldown])
+
+  // Popup setelah daftar. `justSent` dihapus dari state navigasi agar popup tidak muncul lagi saat halaman dimuat ulang.
+  const closeSentModal = () =>
+    navigate('/cek-email', { replace: true, state: { email: state?.email ?? '' } satisfies CheckEmailState })
 
   const send = (target: string) => {
     resend.mutate(target, {
@@ -60,47 +66,68 @@ export default function CheckEmailPage() {
 
   if (sentTo) {
     return (
-      <AuthCard
-        icon={<span className="text-2xl font-bold">@</span>}
-        title="Cek email kamu"
-        description={
-          <>
-            Buka link verifikasi yang dikirim ke <span className="font-medium break-all text-text">{sentTo}</span>, lalu
-            masuk dengan email dan password yang kamu daftarkan. Link berlaku 60 menit.
-          </>
-        }
-      >
-        {errorBox}
-
-        <Link
-          to="/masuk"
-          className="block w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-canvas"
+      <>
+        <AuthCard
+          icon={<span className="text-2xl font-bold">@</span>}
+          title="Cek email kamu"
+          description={
+            <>
+              Buka link verifikasi yang dikirim ke <span className="font-medium break-all text-text">{sentTo}</span>, lalu
+              masuk dengan email dan password yang kamu daftarkan. Link berlaku 60 menit.
+            </>
+          }
         >
-          Ke halaman Masuk
-        </Link>
+          {errorBox}
 
-        <p className="mt-5 text-xs text-muted" aria-live="polite">
-          {resend.isSuccess ? 'Link sudah dikirim. ' : 'Belum menerima? '}
-          {cooldown > 0 ? (
-            `Kirim ulang dalam ${cooldown} detik`
-          ) : (
-            <button
-              type="button"
-              onClick={() => send(sentTo)}
-              disabled={resend.isPending}
-              className="font-semibold text-primary hover:underline disabled:opacity-50"
-            >
-              {resend.isPending ? 'Mengirim…' : 'Kirim ulang'}
-            </button>
-          )}
-        </p>
-        <p className="mt-2 text-xs text-muted">
-          Periksa juga folder spam. Salah alamat email?{' '}
-          <Link to="/daftar" className="font-semibold text-primary hover:underline">
-            Daftar ulang
+          <Link
+            to="/masuk"
+            className="block w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-canvas"
+          >
+            Ke halaman Masuk
           </Link>
-        </p>
-      </AuthCard>
+
+          <p className="mt-5 text-xs text-muted" aria-live="polite">
+            {resend.isSuccess ? 'Link sudah dikirim. ' : 'Belum menerima? '}
+            {cooldown > 0 ? (
+              `Kirim ulang dalam ${cooldown} detik`
+            ) : (
+              <button
+                type="button"
+                onClick={() => send(sentTo)}
+                disabled={resend.isPending}
+                className="font-semibold text-primary hover:underline disabled:opacity-50"
+              >
+                {resend.isPending ? 'Mengirim…' : 'Kirim ulang'}
+              </button>
+            )}
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            Periksa juga folder spam. Salah alamat email?{' '}
+            <Link to="/daftar" className="font-semibold text-primary hover:underline">
+              Daftar ulang
+            </Link>
+          </p>
+        </AuthCard>
+
+        <Modal
+          open={Boolean(state?.justSent)}
+          onClose={closeSentModal}
+          icon={<span className="text-2xl font-bold">@</span>}
+          title="Verifikasi email kamu dulu"
+          description={
+            <>
+              Akun berhasil dibuat. Link verifikasi sudah dikirim ke{' '}
+              <span className="font-medium break-words text-text">{sentTo}</span>. Buka link itu untuk mengaktifkan akun.
+              Kamu baru bisa masuk setelah email terverifikasi.
+            </>
+          }
+          actions={
+            <Button onClick={closeSentModal} className="w-full font-semibold sm:w-auto">
+              Mengerti
+            </Button>
+          }
+        />
+      </>
     )
   }
 
