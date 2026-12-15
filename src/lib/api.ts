@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { queryClient } from './queryClient'
 import { clearToken, getToken } from './token'
 
 const baseURL = import.meta.env.VITE_API_URL
@@ -19,7 +20,8 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = getToken()
-  if (token) {
+  // Header yang sudah diisi pemanggil (mis. token baru saat login) tidak ditimpa.
+  if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
@@ -31,6 +33,7 @@ api.interceptors.response.use(
     // Token kedaluwarsa atau dicabut: hapus agar pengguna login ulang.
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       clearToken()
+      queryClient.removeQueries({ queryKey: ['me'] })
     }
     return Promise.reject(error)
   },

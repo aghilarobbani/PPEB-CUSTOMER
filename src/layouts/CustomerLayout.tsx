@@ -1,16 +1,20 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
+import Footer from '../components/Footer'
+import Header from '../components/Header'
 
-// Kerangka Web Customer. Menu bar atas (Jadwal Try Out, Jadwal Saya, Rapor; PRD 8.1)
-// ditambahkan saat halamannya dibangun.
+// Kerangka Web Customer: Header global (isinya berganti sesuai status login) + Footer.
+// Lebar konten diatur tiap halaman (Container / AuthCard) karena beranda memakai section selebar layar.
+// Ruang Try Out (layar penuh, PRD 8.1) nanti berada di luar layout ini.
 export default function CustomerLayout() {
   return (
-    <div className="min-h-screen">
-      <header className="border-b bg-white px-4 py-4 sm:px-6">
-        <span className="font-semibold text-primary">Try Out TKA SD</span>
-      </header>
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-1">
         <Outlet />
       </main>
+      <Footer />
+      {/* Scroll ke atas saat pindah halaman, dan ke section saat URL punya #hash. */}
+      <ScrollRestoration />
     </div>
   )
 }
