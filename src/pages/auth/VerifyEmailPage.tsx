@@ -30,7 +30,7 @@ export default function VerifyEmailPage() {
         title="Email terverifikasi"
         description="Akun kamu sudah aktif. Silakan masuk dengan email dan password yang didaftarkan."
       >
-        <Link to="/masuk" replace state={{ from: '/jadwal' }} className={PRIMARY_LINK}>
+        <Link to="/masuk" replace className={PRIMARY_LINK}>
           Masuk
         </Link>
       </AuthCard>
